@@ -1,10 +1,10 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema",
-  "$id": "https://raw.githubusercontent.com/nf-highspeed-gwas/master/nextflow_schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/CreRecombinase/nf-pipeline-regenie/main/nextflow_schema.json",
   "title": "nf-highspeed-gwas pipeline parameters",
   "description": "Regenie GWAS at high speed",
   "type": "object",
-  "definitions": {
+  "$defs": {
     "general_project_settings": {
       "title": "General project settings",
       "type": "object",
@@ -50,6 +50,11 @@
           "description": "An alternative path to save log files instead of using outdir",
           "hidden": true,
           "format": "directory-path"
+        },
+        "gwaslab_data_dir": {
+          "type": ["string", "null"],
+          "format": "directory-path",
+          "description": "Optional path to gwaslab reference data used by report templates for regional plots and resources. Leave null to use defaults embedded in gwaslab."
         }
       }
     },
@@ -81,8 +86,8 @@
           "enum": ["bgen", "pgen", "bed", "vcf"]
         },
         "imputed_sample_file": {
-          "type": "string",
-          "default": "NO_SAMPLE_FILE",
+          "type": ["string", "null"],
+          "default": null,
           "hidden": true,
           "description": "When imputed data is in BGEN format, a sample file to override samples definition",
           "format": "file-path",
@@ -98,31 +103,29 @@
           "description": "Format of the rare variants input dataset"
         },
         "rarevar_sample_file": {
-          "type": "string",
-          "default": "NO_SAMPLE_FILE",
+          "type": ["string", "null"],
+          "default": null,
           "hidden": true,
           "description": "When rare variants data is in BGEN format, a sample file to override samples definition",
           "format": "file-path",
           "help_text": "Provide a specific sample file that will be used with the input rare variants dataset when the format is bgen.\nBy default, when the input format is bgen, the pipeline will try to load the sample file associated to your dataset following the standard naming convention. Thus it expects my_dataset.bgen / my_dataset.sample. When a sample file is not found, it will generate one from the bgen file. The provided sample file will be used instead when this option is set."
         },
         "ld_panel": {
-          "type": "string",
-          "default": "NO_LD_FILE",
+          "type": ["string", "null"],
+          "default": null,
           "description": "An optional reduced version of the imputed dataset used to compute LD",
           "help_text": "A pattern pointing to a reduced version of the imputed dataset in BED/BIM/FAM format that can be used to compute LD to speed up variants clumping. This represents a subset of the original imputed dataset containing only a few thousand unrelated individuals split by chromosome. Note that the LD panel must contain the same variants as the imputed input dataset. \n\nThe expected pattern is: `/ld_panel/chr{CHROM}_ld_panel` and the `{CHROM}` tag will be automatically replaced with chromosome numbers during the analysis.\n\nYou can generate this using plink like:\n```\nchrom=1 #Chromosome id\nsamples=\"samples.tsv\" #File with a subset of unrelated individuals\n\nplink2 \\\n--bgen input.bgen ref-first \\\n--sample input.sample \\\n--keep ${samples} \\\n--chr ${chrom} \\\n--make-bed \\\n--out chr${chrom}_ld_panel\n```\n\nProviding an LD panel is suggested when the imputed dataset is very large ( > 100k individuals).",
           "hidden": true
         },
         "regenie_premade_predictions": {
-          "type": "string"
+          "type": ["string", "boolean", "null"],
+          "description": "Pattern to existing step1 predictions (e.g., regenie_step1_out*); set to false/null to compute step1."
         }
       },
       "required": [
         "genotypes_build",
-        "genotypes_array",
         "genotypes_imputed",
-        "genotypes_imputed_format",
-        "genotypes_rarevar",
-        "genotypes_rarevar_format"
+        "genotypes_imputed_format"
       ]
     },
     "phenotypes_and_covariates": {
@@ -131,11 +134,12 @@
       "description": "Input for phenotypes and covariates",
       "default": "",
       "properties": {
-        "phenotypes_filename": {
-          "type": "string",
-          "description": "Path to a tab-separated file containing phenotypes",
-          "help_text": "This is a tab-separated file containing phenotype values to be tested, with a header. When using multi-models mode, this files must contain both phenotype and covariate values."
-        },
+    "phenotypes_filename": {
+      "type": "string",
+      "format": "file-path",
+      "description": "Path to a tab-separated file containing phenotypes",
+      "help_text": "This is a tab-separated file containing phenotype values to be tested, with a header. When using multi-models mode, this files must contain both phenotype and covariate values."
+    },
         "phenotypes_columns": {
           "type": "string",
           "description": "Comma-separate list of column names for phenotypes"
@@ -144,25 +148,27 @@
           "type": "boolean",
           "description": "Set to True when processing binary phenotype(s)"
         },
-        "covariates_filename": {
-          "type": "string",
-          "default": "NO_COV_FILE",
-          "description": "Path to a tab-separated file containing covariates"
-        },
+    "covariates_filename": {
+      "type": ["string", "null"],
+      "default": null,
+      "format": "file-path",
+      "description": "Path to a tab-separated file containing covariates"
+    },
         "covariates_columns": {
-          "type": "string",
+          "type": ["string", "null"],
           "description": "Comma-separate list of column names of quantitative or binary covariates"
         },
         "covariates_cat_columns": {
-          "type": "string",
+          "type": ["string", "null"],
           "description": "Comma-separate list of column names of categorical covariates"
         },
-        "maxCatLevels": {
-          "type": "integer",
-          "default": 10,
-          "description": "Maximum number of levels allowed for categorical covariates"
-        }
-      },
+    "maxCatLevels": {
+      "type": "integer",
+      "default": 10,
+      "minimum": 2,
+      "description": "Maximum number of levels allowed for categorical covariates"
+    }
+  },
       "required": [
         "phenotypes_filename",
         "phenotypes_columns",
@@ -270,15 +276,18 @@
         "pheno_chunk_size": {
           "type": "integer",
           "default": 50,
+          "minimum": 1,
           "description": "Max number of phenotypes to test in a single execution"
         },
         "missing_tolerance": {
           "type": "number",
           "default": 0.1,
+          "minimum": 0,
+          "maximum": 1,
           "description": "Max allowed fraction of missing values for phenos tested a single execution"
         }
       },
-      "required": ["models_table", "pheno_chunk_size", "missing_tolerance"]
+      "required": ["pheno_chunk_size", "missing_tolerance"]
     },
     "multi_projects_mode_input": {
       "title": "Multi-projects mode input",
@@ -293,7 +302,7 @@
           "help_text": "When this is null, single project execution is performed."
         }
       },
-      "required": ["projects_table"]
+      "required": []
     },
     "step1_input_pre_processing": {
       "title": "step1 input pre-processing",
@@ -303,12 +312,13 @@
       "properties": {
         "prune_enabled": {
           "type": "boolean",
-          "default": false,
           "description": "Perform pruning on step1 input variants. Applied only when perform_step1_qc is true"
         },
         "prune_maf": {
           "type": "number",
           "default": 0.01,
+          "minimum": 0,
+          "maximum": 1,
           "hidden": true,
           "description": "Min MAF when pruning variants"
         },
@@ -327,6 +337,8 @@
         "prune_r2_threshold": {
           "type": "number",
           "default": 0.8,
+          "minimum": 0,
+          "maximum": 1,
           "hidden": true,
           "description": "Pruning r2 threshold"
         },
@@ -338,6 +350,8 @@
         "qc_maf": {
           "type": "number",
           "default": 0.01,
+          "minimum": 0,
+          "maximum": 1,
           "description": "Min MAF for step1 variants"
         },
         "qc_mac": {
@@ -348,17 +362,23 @@
         "qc_geno": {
           "type": "number",
           "default": 0.05,
+          "minimum": 0,
+          "maximum": 1,
           "description": "Max fraction of missing genotypes per variant"
         },
         "qc_hwe": {
           "type": "number",
           "default": 1e-15,
+          "minimum": 0,
+          "maximum": 1,
           "description": "P value threshold for HWE test",
           "hidden": true
         },
         "qc_mind": {
           "type": "number",
           "default": 0.1,
+          "minimum": 0,
+          "maximum": 1,
           "description": "Max fraction of missing genotypes per sample",
           "hidden": true
         }
@@ -374,6 +394,7 @@
         "regenie_bsize_step1": {
           "type": "integer",
           "default": 1000,
+          "minimum": 1,
           "hidden": true,
           "description": "bsize for step1 analysis"
         },
@@ -400,22 +421,19 @@
         "step1_niter": {
           "type": "integer",
           "default": 30,
+          "minimum": 1,
           "hidden": true,
           "description": "Number of iterations in ridge regression"
         },
         "step1_n_chunks": {
           "type": "integer",
           "default": 100,
+          "minimum": 1,
           "hidden": true,
           "description": "Number of chunks to split step1 execution"
         }
       },
-      "required": [
-        "regenie_bsize_step1",
-        "save_step1_predictions",
-        "step1_niter",
-        "step1_n_chunks"
-      ]
+      "required": []
     },
     "regenie_step2_settings": {
       "title": "REGENIE step2 settings",
@@ -431,6 +449,7 @@
         "regenie_bsize_step2": {
           "type": "integer",
           "default": 400,
+          "minimum": 1,
           "description": "bsize for step2 analysis",
           "hidden": true
         },
@@ -496,6 +515,7 @@
         "step2_gwas_chunk_size": {
           "type": "integer",
           "default": 100000,
+          "minimum": 1,
           "description": "N variants to test in each chunk"
         },
         "regenie_gwas_test": {
@@ -513,6 +533,7 @@
         "regenie_gwas_min_mac": {
           "type": "integer",
           "default": 50,
+          "minimum": 1,
           "description": "Min MAC for a variant to be analyzed"
         },
         "regenie_firth": {
@@ -528,17 +549,7 @@
           "description": "Use Firth approximation"
         }
       },
-      "required": [
-        "phenotypes_delete_missings",
-        "regenie_bsize_step2",
-        "regenie_ref_first_step2",
-        "regenie_skip_predictions",
-        "step2_gwas_split",
-        "step2_gwas_chunk_size",
-        "regenie_gwas_test",
-        "regenie_min_imputation_score",
-        "regenie_gwas_min_mac"
-      ]
+      "required": []
     },
     "vcf_input_conversion_settings": {
       "title": "VCF input conversion settings",
@@ -563,12 +574,14 @@
           "description": "Set this to import dosages from one of the FORMAT fields.",
           "help_text": "When converting VCF to PGEN for rare variants data, it is possible to import the dosage for each sample from one of the relevant FORMAT fields. Options are DS / HDS, usually for VCF from imputation, or GP, usually for VCF from sequencing."
         },
-        "import_dosage_certainty": {
-          "type": "string",
-          "help_text": "When using the GP field to import dosages, the certainty threshold to import dosages. If none of the probabilities is above this, the genotype is set to missing. You can leave this to null to import any dosage.",
-          "description": "Certainty threshold to import dosages",
-          "hidden": true
-        },
+    "import_dosage_certainty": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "help_text": "When using the GP field to import dosages, the certainty threshold to import dosages. If none of the probabilities is above this, the genotype is set to missing. You can leave this to null to import any dosage.",
+      "description": "Certainty threshold to import dosages",
+      "hidden": true
+    },
         "vcf_fixed_fid": {
           "type": "string",
           "help_text": "When null VCF input is converted to PGEN format using `--double-id`. This means that FID and IID will be set equal to the sample ID from the VCF file. When this option is set, FID for all samples is fixed to this value.",
@@ -592,23 +605,28 @@
         "clump_p1": {
           "type": "number",
           "default": 5e-8,
+          "minimum": 0,
+          "maximum": 1,
           "hidden": true,
           "description": "Max p value of the index variant for a locus"
         },
         "clump_p2": {
           "type": "number",
           "default": 0.0001,
+          "minimum": 0,
+          "maximum": 1,
           "hidden": true,
           "description": "Max p value of variants to be merged in a locus"
         },
         "clump_kb": {
           "type": "integer",
           "default": 250,
+          "minimum": 1,
           "hidden": true,
           "description": "Variants within this range from index var are clumped"
         }
       },
-      "required": ["clumping", "clump_p1", "clump_p2", "clump_kb"]
+      "required": []
     },
     "annotation_settings": {
       "title": "Annotation settings",
@@ -616,18 +634,20 @@
       "description": "Configure results annotations for variants and genes",
       "default": "",
       "properties": {
-        "genes_bed": {
-          "type": "string",
-          "description": "Optional BED file of genes coordinates for variants annotation",
-          "help_text": "This is a standard BED file with gene name in the 4th column",
-          "hidden": true
-        },
-        "genes_ranges": {
-          "type": "string",
-          "description": "Optional ranges file of genes coordinates for loci annotation",
-          "help_text": "This is a ranges file as described by PLINK documentation",
-          "hidden": true
-        },
+    "genes_bed": {
+      "type": "string",
+      "format": "file-path",
+      "description": "Optional BED file of genes coordinates for variants annotation",
+      "help_text": "This is a standard BED file with gene name in the 4th column",
+      "hidden": true
+    },
+    "genes_ranges": {
+      "type": "string",
+      "format": "file-path",
+      "description": "Optional ranges file of genes coordinates for loci annotation",
+      "help_text": "This is a ranges file as described by PLINK documentation",
+      "hidden": true
+    },
         "genes_group": {
           "type": "string",
           "default": "protein_coding",
@@ -674,14 +694,7 @@
           "hidden": true
         }
       },
-      "required": [
-        "genes_group",
-        "annotation_min_log10p",
-        "annotation_interval_kb",
-        "rarevar_min_log10p",
-        "rarevar_stat_test",
-        "rarevar_stat_test_threshold"
-      ]
+      "required": []
     },
     "report_settings": {
       "title": "Report settings",
@@ -715,7 +728,7 @@
           "description": "Number of top loci to plot as regional plots"
         }
       },
-      "required": ["make_report"]
+      "required": []
     },
     "intermediate_files_outputs": {
       "title": "Intermediate files outputs",
@@ -789,56 +802,115 @@
           "help_text": "Use to set an upper-limit for the time requirement for each process. Should be a string in the format integer-unit e.g. `--max_time '2.h'`"
         }
       }
+    },
+    "conditional_rules": {
+      "title": "Conditional rules",
+      "type": "object",
+      "properties": {},
+      "allOf": [
+        {
+          "if": { "properties": { "prune_enabled": { "const": true } }, "required": ["prune_enabled"] },
+          "then": { "properties": { "perform_step1_qc": { "const": true } } }
+        },
+        {
+          "if": {
+            "allOf": [
+              { "properties": { "regenie_skip_predictions": { "const": false } }, "required": ["regenie_skip_predictions"] },
+              { "properties": { "regenie_premade_predictions": { "const": false } }, "required": ["regenie_premade_predictions"] }
+            ]
+          },
+          "then": { "required": ["genotypes_array"] }
+        },
+        {
+          "if": { "properties": { "genotypes_rarevar": { "minLength": 1 } }, "required": ["genotypes_rarevar"] },
+          "then": { "required": ["rarevar_set_list_file", "rarevar_anno_file", "rarevar_mask_file", "genotypes_rarevar_format"] }
+        },
+        {
+          "if": { "required": ["interaction_cov"] },
+          "then": { "required": ["additional_geno_file", "additional_geno_format"] }
+        },
+        {
+          "if": { "required": ["interaction_snp"] },
+          "then": { "required": ["additional_geno_file", "additional_geno_format"] }
+        },
+        {
+          "if": { "required": ["condition_list"] },
+          "then": { "required": ["additional_geno_file", "additional_geno_format"] }
+        },
+        {
+          "not": { "required": ["models_table", "projects_table"] }
+        }
+      ]
     }
   },
   "allOf": [
     {
-      "$ref": "#/definitions/general_project_settings"
+      "$ref": "#/$defs/general_project_settings"
     },
     {
-      "$ref": "#/definitions/input_output_options"
+      "$ref": "#/$defs/input_output_options"
     },
     {
-      "$ref": "#/definitions/variants_datasets_input"
+      "$ref": "#/$defs/variants_datasets_input"
     },
     {
-      "$ref": "#/definitions/phenotypes_and_covariates"
+      "$ref": "#/$defs/phenotypes_and_covariates"
     },
     {
-      "$ref": "#/definitions/rare_variants_configuration_and_inputs"
+      "$ref": "#/$defs/rare_variants_configuration_and_inputs"
     },
     {
-      "$ref": "#/definitions/multi_models_mode_input"
+      "$ref": "#/$defs/multi_models_mode_input"
     },
     {
-      "$ref": "#/definitions/multi_projects_mode_input"
+      "$ref": "#/$defs/multi_projects_mode_input"
     },
     {
-      "$ref": "#/definitions/step1_input_pre_processing"
+      "$ref": "#/$defs/step1_input_pre_processing"
     },
     {
-      "$ref": "#/definitions/regenie_step1_settings"
+      "$ref": "#/$defs/regenie_step1_settings"
     },
     {
-      "$ref": "#/definitions/regenie_step2_settings"
+      "$ref": "#/$defs/regenie_step2_settings"
     },
     {
-      "$ref": "#/definitions/vcf_input_conversion_settings"
+      "$ref": "#/$defs/vcf_input_conversion_settings"
     },
     {
-      "$ref": "#/definitions/variants_clumping"
+      "$ref": "#/$defs/variants_clumping"
     },
     {
-      "$ref": "#/definitions/annotation_settings"
+      "$ref": "#/$defs/annotation_settings"
     },
     {
-      "$ref": "#/definitions/report_settings"
+      "$ref": "#/$defs/report_settings"
     },
     {
-      "$ref": "#/definitions/intermediate_files_outputs"
+      "$ref": "#/$defs/intermediate_files_outputs"
     },
     {
-      "$ref": "#/definitions/max_job_request_options"
+      "$ref": "#/$defs/max_job_request_options"
+    },
+    {
+      "$ref": "#/$defs/conditional_rules"
     }
-  ]
+  ],
+  
+  "if": {
+    "anyOf": [
+      { "properties": { "gwas_read_dosage_from": { "const": "GP" } } },
+      { "properties": { "rarevar_read_dosage_from": { "const": "GP" } } }
+    ]
+  },
+  "then": {
+    "properties": {
+      "import_dosage_certainty": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "Certainty threshold for GP dosage import. If no probability exceeds this, genotype is set to missing"
+      }
+    }
+  }
 }

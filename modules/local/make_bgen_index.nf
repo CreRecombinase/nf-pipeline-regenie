@@ -1,5 +1,6 @@
 process MAKE_BGEN_INDEX {
   label 'small_task'
+  conda 'bioconda::bgenix'
   if (params.publish) {
     publishDir "${params.outdir}", mode: 'copy', pattern: '*.bgen.bgi'
   }

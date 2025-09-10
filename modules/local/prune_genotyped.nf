@@ -2,6 +2,7 @@ process PRUNE_GENOTYPED {
 
   publishDir "${params.logdir}/${project_id}/logs", mode: 'copy', pattern: '*.pruned.log'
   label 'process_plink2'
+  conda 'bioconda::plink2'
 
   input:
     tuple val(project_id), path(genotyped_qc_bim_file), path(genotyped_qc_bed_file), path(genotyped_qc_fam_file)

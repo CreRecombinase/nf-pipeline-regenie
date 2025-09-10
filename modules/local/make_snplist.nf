@@ -2,6 +2,7 @@
 //The output file is a 6 column file using the same format as the .bim file
 process MAKE_SNPLIST {
     label 'split_data'
+    conda 'bioconda::bgenix conda-forge::gawk conda-forge::sed conda-forge::coreutils'
     
     if (params.publish) {
         publishDir "${params.outdir}", mode: 'copy', pattern: '*.snplist'

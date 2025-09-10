@@ -4,6 +4,7 @@ process FILTER_RESULTS {
   if (params.publish) {
     publishDir {"${params.outdir}/${project_id}/results/${params.rarevar_results ? 'rarevar' : 'gwas'}/tophits"}, mode: 'copy'
   }
+  conda 'conda-forge::coreutils conda-forge::gawk conda-forge::grep conda-forge::sed conda-forge::gzip'
 
   input:
     tuple val(project_id), val(phenotype), path(regenie_result_gz)

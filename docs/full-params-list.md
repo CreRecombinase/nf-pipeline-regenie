@@ -32,9 +32,9 @@ Global settings for max resources available per process in your system
     genotypes_build                       = null //genome build
     genotypes_imputed_format              = null //input data format for gwas. Can be bgen, pgen, bed or vcf
     genotypes_rarevar_format              = null //input data format for rare variants. Can be bgen, pgen, bed or vcf
-    imputed_sample_file                   = 'NO_SAMPLE_FILE' //Provide a specific sample file to use with gwas bgen input
-    rarevar_sample_file                   = 'NO_SAMPLE_FILE' //Provide a specific sample file to use with rare variants bgen input
-    ld_panel                              = 'NO_LD_FILE' //A pattern pointing to a subset of genotypes to be used for LD computation. Optional, but highly reccomended for large datasets
+    imputed_sample_file                   = null //Optional: sample file to use with BGEN GWAS input
+    rarevar_sample_file                   = null //Optional: sample file to use with BGEN rare variants input
+    ld_panel                              = null //Optional: BED/BIM/FAM pattern to speed up LD clumping on large datasets
 
 ### Phenotypes
 
@@ -44,9 +44,9 @@ Global settings for max resources available per process in your system
     
 ### Covariates
 
-    covariates_filename                   = 'NO_COV_FILE' //files containing covariates, use NO_COV_FILE when absent
-    covariates_columns                    = '' //comma-separated list of covariates column names 
-    covariates_cat_columns                = '' //comma-separated list of categorical covariate column names
+    covariates_filename                   = null //path to file with covariates; leave null if absent
+    covariates_columns                    = null //comma-separated list of covariates column names 
+    covariates_cat_columns                = null //comma-separated list of categorical covariate column names
     maxCatLevels                          = 10 //maximum number of allowed levels for categorical covars
 
 ### Rare variants accessory files
@@ -72,11 +72,11 @@ These are mandatory when running rare var analysis
 
 ### Filtering
 
-    qc_maf                                = '0.01'
-    qc_mac                                = '100'
-    qc_geno                               = '0.05'
-    qc_hwe                                = '1e-15'
-    qc_mind                               = '0.1'
+    qc_maf                                = 0.01
+    qc_mac                                = 100
+    qc_geno                               = 0.05
+    qc_hwe                                = 1e-15
+    qc_mind                               = 0.1
 
 ## REGENIE STEP1 SETTINGS
 

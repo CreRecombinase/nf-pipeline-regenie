@@ -1,5 +1,6 @@
 process MAKE_BGEN_SAMPLE {
   label 'small_task'
+  conda 'bioconda::qctool'
   if (params.publish) {
     publishDir "${params.outdir}", mode: 'copy', pattern: '*.sample'
   }

@@ -13,7 +13,7 @@ workflow CLUMP_RESULTS {
 
     main:
         //When no LD panel provided we use directly the imputed data to perform clumping
-        if (params.ld_panel == 'NO_LD_FILE') {
+        if (!params.ld_panel || params.ld_panel == 'NO_LD_FILE') {
             //remap to [chrom, file(bed_bgen_pgen), file(bim_bgi_pvam), file(fam_sample_psam)]
             input_ch = processed_gwas_genotypes
                 .map { tuple(it[4], it[1], it[2], it[3]) }
@@ -77,4 +77,3 @@ workflow CLUMP_RESULTS {
     emit:
         best_loci = MERGE_CLUMP_RESULTS.out.annotloci
 }
-

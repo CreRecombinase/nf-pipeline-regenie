@@ -5,6 +5,7 @@ process REGENIE_STEP2_GWAS {
 
   label 'regenie'
   label "step2_gwas"
+  conda 'bioconda::regenie=4.0'
   tag "${project_id}_${chrom}_chunk${task.index}"
 
   input:
@@ -83,6 +84,7 @@ process REGENIE_STEP2_RAREVARS {
 
   label 'regenie'
   label "step2_rarevar"
+  conda 'bioconda::regenie=4.0'
   tag "${project_id}_chr${chrom}_chunk${task.index}"
 
   input:
@@ -162,4 +164,3 @@ process REGENIE_STEP2_RAREVARS {
     --out ${project_id}_${filename}_${task.index}
   """
 }
-

@@ -4,6 +4,7 @@ process SNP_PRUNING {
     tuple val(genotyped_plink_filename), path(genotyped_plink_file)
   output:
     tuple val("${genotyped_plink_filename}.pruned"), path("${genotyped_plink_filename}.pruned.bim"), path("${genotyped_plink_filename}.pruned.bed"),path("${genotyped_plink_filename}.pruned.fam"), emit: genotypes_pruned
+  conda 'bioconda::plink2'
 
   """
   # Prune, filter and convert to plink

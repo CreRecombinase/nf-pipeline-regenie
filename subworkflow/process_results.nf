@@ -41,7 +41,7 @@ workflow PROCESS_GWAS_RESULTS_WF {
   
     //==== PERFORM VARIANT CLUMPING ====
     if (params.clumping) {
-        if (params.ld_panel == 'NO_LD_FILE') {
+        if (!params.ld_panel || params.ld_panel == 'NO_LD_FILE') {
             log.warn "No ld_panel provided, clumping will be performed using the whole genomic dataset"
         } 
         CLUMP_RESULTS(regenie_step2_by_phenotype, genes_ranges_hg19, genes_ranges_hg38, processed_gwas_genotypes)

@@ -2,6 +2,7 @@ process QC_FILTER_GENOTYPED {
 
   publishDir "${params.logdir}/${project_id}/logs", mode: 'copy', pattern: '*.qc.log'
   label 'process_plink2'
+  conda 'bioconda::plink2'
 
   input:
     tuple val(project_id), path(bed_file), path(bim_file), path(fam_file), path(phenos_tsv)

@@ -1,5 +1,6 @@
 process CONCAT_STEP2_RESULTS {
     publishDir "${params.outdir}/${project_id}/results/gwas", mode: 'copy'
+    conda 'conda-forge::htslib conda-forge::coreutils conda-forge::sed conda-forge::gawk'
     
     input:
         tuple val(project_id), val(pheno), file(regenie_gz)

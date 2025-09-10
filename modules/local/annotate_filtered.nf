@@ -1,6 +1,7 @@
 process ANNOTATE_FILTERED {
 
   publishDir "${params.outdir}/${project_id}/results/gwas/tophits", mode: 'copy'
+  conda 'bioconda::bedtools conda-forge::coreutils conda-forge::gawk conda-forge::gzip conda-forge::python=3.11'
 
   input:
     tuple val(project_id), val(phenotype), path(regenie_merged)

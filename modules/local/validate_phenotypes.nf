@@ -1,5 +1,6 @@
 process VALIDATE_PHENOTYPES {
   label 'small_task'
+  conda 'conda-forge::python=3.11'
   
   publishDir {"${params.outdir}/${project_id}/logs"}, mode: 'copy', pattern: '*log'
   publishDir {"${params.outdir}/${project_id}/validated_input"}, mode: 'copy', pattern: '*validated.txt'

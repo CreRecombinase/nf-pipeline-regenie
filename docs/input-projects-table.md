@@ -9,8 +9,8 @@ The parameter `projects_table` is used to activate a multi-projects run by confi
 - `pheno_cols`: comma-separated list of phenotype columns
 - `pheno_binary`: True if the phenotype is binary, False otherwise
 - `pheno_model`: association model for this phenotype, can be additive, dominant or recessive
-- `cov_file`: path to the covariates file, use NO_COV_FILE if no covariates are used
-- `cov_cols`: comma-separated list of covariates columns (excluding categorical covariates), can be omitted if cov_file is NO_COV_FILE
+- `cov_file`: path to the covariates file; leave empty/NA if no covariates are used
+- `cov_cols`: comma-separated list of covariates columns (excluding categorical covariates); can be omitted if `cov_file` is empty/NA
 - `cov_cat_cols` (optional): comma-separated list of categorical covariates columns
 - `interaction_snp` (optional): a single variant ID to perform interaction analysis (GxG)
 - `interaction_cov` (optional): a single covariate name to perform interaction analysis (GxE)
@@ -34,7 +34,7 @@ A minimal projects table can be as follows:
 | project_id | pheno_file | pheno_cols | pheno_binary | pheno_model | cov_file | cov_cols |
 |------------|------------|------------|--------------|-------------|----------|----------|
 | project1   | phenos.txt | qpheno1,qpheno2     | False   | additive      | covars.txt | cov1,cov2     |
-| project2   | phenos.txt | bpheno1,bpheno2     | True   | additive      | NO_COV_FILE | NA    |
+| project2   | phenos.txt | bpheno1,bpheno2     | True   | additive      | NA         | NA    |
 
 An example project table with all columns can be as follows:
 
@@ -42,4 +42,4 @@ An example project table with all columns can be as follows:
 |------------|------------|------------|--------------|-------------|----------|----------|--------------|-----------------|-----------------|----------------|----------------|
 | project1   | phenos.txt | qpheno1,qpheno2     | False   | additive      | covars.txt | cov1,cov2     | cat_covar1      | NA              | NA              | NA             |
 | project2   | phenos.txt | qpheno1,qpheno2     | False   | additive      | covars.txt | cov1,cov2     | cat_covar1      | rs12345             | NA              | conditional_snps.txt             |
-| project3   | phenos.txt | bpheno3,bpheno4     | True   | additive    | NO_COV_FILE | NA     | NA     | NA              | NA              | NA             | NA            |
+| project3   | phenos.txt | bpheno3,bpheno4     | True   | additive      | NA         | NA     | NA     | NA              | NA              | NA             | NA            |

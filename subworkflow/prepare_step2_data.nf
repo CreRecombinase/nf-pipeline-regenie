@@ -98,7 +98,7 @@ workflow PREPARE_GENETIC_DATA {
 
         //==== CHECK SAMPLE FILE FOR BGEN ====
         //If a sample file is provided in params, this is used for all bgen files
-        if (params.bgen_sample_file != 'NO_SAMPLE_FILE') {
+        if (params.bgen_sample_file && params.bgen_sample_file != 'NO_SAMPLE_FILE') {
             genotypes_bgen_and_sample = bgen_bgi_ch
                 .map{ tuple(it[0], it[1], it[2], file(params.bgen_sample_file, checkIfExists: true), it[3]) }
         } else {

@@ -1,5 +1,6 @@
 process MAKE_VARIANTS_CHUNKS {
     label 'small_task'
+    conda 'conda-forge::coreutils conda-forge::gawk conda-forge::grep conda-forge::sed conda-forge::sqlite'
     
     if (params.publish) {
         publishDir "${params.outdir}", mode: 'copy', pattern: "*.GWAS-chunks.txt"
@@ -49,6 +50,7 @@ process MAKE_VARIANTS_CHUNKS {
 
 process MAKE_GENES_CHUNKS {
     label 'small_task'
+    conda 'conda-forge::coreutils conda-forge::gawk'
     
     if (params.publish) {
         publishDir "${params.outdir}", mode: 'copy', pattern: "*.rarevar-chunks.chr*"

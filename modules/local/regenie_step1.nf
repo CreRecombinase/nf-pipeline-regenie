@@ -35,6 +35,7 @@ workflow REGENIE_STEP1_SPLIT {
 
 process SPLITL0 {
   label 'regenie'
+  conda 'bioconda::regenie=4.0'
 
   input:
     tuple val(project_id), path(phenotypes_file), val(pheno_meta), path(covariates_file), val(covar_meta), path(accessory_files), path(file_bim), path(file_bed), path(file_fam)
@@ -79,6 +80,7 @@ process SPLITL0 {
 process RUNL0 {
   label 'regenie'
   label 'step1_runl0'
+  conda 'bioconda::regenie=4.0'
   
   input:
     tuple val(job_n), val(project_id), path(phenotypes_file), val(pheno_meta), path(covariates_file), val(covar_meta), file(accessory_files), path(master_file), path(snpfile), path(file_bim), path(file_bed), path(file_fam)
@@ -130,6 +132,7 @@ process RUNL0 {
 process RUNL1 {
   label 'regenie'
   label 'step1_runl1'
+  conda 'bioconda::regenie=4.0'
   //stageInMode 'copy'
   
   publishDir {"${params.logdir}/${project_id}/logs"}, mode: 'copy', pattern: 'regenie_step1_out_*.log'

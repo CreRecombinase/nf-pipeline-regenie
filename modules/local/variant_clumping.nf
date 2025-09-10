@@ -1,5 +1,6 @@
 process CONVERT_TO_BED {
     label 'process_plink2'
+    conda 'bioconda::plink2'
     
     input:
         tuple val(chrom), file(bgen_pgen), file(bgi_pvar), file(sample_psam)
@@ -25,6 +26,7 @@ process CONVERT_TO_BED {
 
 process MERGE_BED_DATASET {
     label 'process_plink2'
+    conda 'bioconda::plink2'
     
     input:
         file(bed_files)
@@ -51,6 +53,7 @@ process MERGE_BED_DATASET {
 process PLINK_CLUMPING {
     publishDir {"${params.logdir}/${project_id}/logs/${phenotype}_clump"}, mode: 'copy', pattern: '*.log'
     label 'plink_clump'
+    conda 'bioconda::plink'
     tag "${project_id}_${phenotype}_${chrom}"
 
     input:
@@ -92,6 +95,7 @@ process PLINK_CLUMPING {
 process MERGE_CLUMP_RESULTS {
     publishDir {"${params.outdir}/${project_id}/results/gwas/toploci"}, mode: 'copy'
     label 'merge_clump'
+    conda 'conda-forge::coreutils conda-forge::gawk conda-forge::grep conda-forge::sed'
     tag "${project_id}_${phenotype}"
 
     input:

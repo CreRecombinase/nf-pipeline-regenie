@@ -2,6 +2,7 @@ process REPORT_GWAS {
   publishDir {"${params.outdir}/${project_id}/reports/gwas"}, mode: 'copy', pattern: '*.html'
 
   label 'html_report'
+  conda "$projectDir/docker/environment-reports.yml"
 
   input:
     tuple val(project_id), path(phenotype_file_validated), val(covar_metadata), val(phenotype), path(regenie_merged_results), path(annotated_tophits), path(annotated_toploci)
@@ -13,6 +14,12 @@ process REPORT_GWAS {
 
   script:
   """
+  GWDIR="${params.gwaslab_data_dir ?: ''}"
+  QARGS=""
+  if [[ -n "$GWDIR" ]]; then
+    QARGS="$QARGS -P gwaslab_data_dir:'$GWDIR'"
+  fi
+
   quarto render ${report_template} \
     -P project:'${project_id}' \
     -P date:"${params.project_date}" \
@@ -28,7 +35,7 @@ process REPORT_GWAS {
     -P max_loci:'${params.n_top_loci_plot}' \
     -P regional_plot_window_kb:'${params.regional_plot_window_kb}' \
     -P genome_build:'${params.genotypes_build}' \
-    -P gwaslab_data_dir:'/gwaslab_data/' \
+    $QARGS \
     --to html
     
     mv ${report_template.baseName}.html ${project_id}.${regenie_merged_results.baseName}.html
@@ -39,6 +46,7 @@ process REPORT_RAREVAR {
   publishDir {"${params.outdir}/${project_id}/reports/rarevar"}, mode: 'copy', pattern: '*.html'
 
   label 'html_report'
+  conda "$projectDir/docker/environment-reports.yml"
 
   input:
     tuple val(project_id), path(phenotype_file_validated), val(covar_metadata), val(phenotype), path(regenie_merged_results), path(annotated_tophits)
@@ -50,6 +58,12 @@ process REPORT_RAREVAR {
 
   script:
   """
+  GWDIR="${params.gwaslab_data_dir ?: ''}"
+  QARGS=""
+  if [[ -n "$GWDIR" ]]; then
+    QARGS="$QARGS -P gwaslab_data_dir:'$GWDIR'"
+  fi
+
   quarto render ${report_template} \
     -P project:'${project_id}' \
     -P date:"${params.project_date}" \
@@ -62,11 +76,10 @@ process REPORT_RAREVAR {
     -P tophits_min_value:'${params.rarevar_min_log10p}' \
     -P sig_value_threshold:'${params.rarevar_stat_test_threshold}' \
     -P significance_stat_test:'${params.rarevar_stat_test}' \
-    -P gwaslab_data_dir:'/gwaslab_data/' \
+    $QARGS \
     --to html
     
   mv ${report_template.baseName}.html ${project_id}.${regenie_merged_results.baseName}.html
   """
 }
-
 

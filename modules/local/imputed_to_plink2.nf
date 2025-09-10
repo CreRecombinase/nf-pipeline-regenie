@@ -1,5 +1,6 @@
 process CONVERT_TO_PGEN {
   label 'process_plink2'
+  conda 'bioconda::plink2'
   if (params.publish) {
     publishDir "${params.outdir}", mode: 'copy'
   }
@@ -31,6 +32,7 @@ plink2 \
 
 process CONVERT_TO_BGEN {
   label 'process_plink2'
+  conda 'bioconda::plink2 bioconda::bgenix'
   if (params.publish) {
     publishDir "${params.outdir}", mode: 'copy'
   }

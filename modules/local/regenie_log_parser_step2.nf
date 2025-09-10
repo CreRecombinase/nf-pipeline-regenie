@@ -1,5 +1,6 @@
 process REGENIE_LOG_PARSER_STEP2 {
   label 'small_task'
+  conda 'conda-forge::python=3.11'
   
   publishDir "${params.logdir}/${project_id}/logs", mode: 'copy'
 
